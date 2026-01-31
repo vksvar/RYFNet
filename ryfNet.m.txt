@@ -1,0 +1,52 @@
+function lgraph = ryfNet()
+
+input = imageInputLayer([NaN NaN 3], ...
+    'Normalization','none', ...
+    'Name','input');
+
+% Shallow feature extraction
+shallow = [
+    convolution2dLayer(3,32,'Padding','same','Name','shallow_conv')
+    reluLayer('Name','shallow_relu')
+];
+
+% Residual blocks
+rb1 = ryfResidualBlock('rb1',32);
+rb2 = ryfResidualBlock('rb2',32);
+rb3 = ryfResidualBlock('rb3',32);
+
+% Fusion
+fusion = ryfFusionLayer(4,32);
+
+% Reconstruction
+recon = [
+    convolution2dLayer(3,3,'Padding','same','Name','recon_conv')
+];
+
+% Build graph
+lgraph = layerGraph(input);
+
+lgraph = addLayers(lgraph, shallow);
+lgraph = addLayers(lgraph, rb1);
+lgraph = addLayers(lgraph, rb2);
+lgraph = addLayers(lgraph, rb3);
+lgraph = addLayers(lgraph, fusion);
+lgraph = addLayers(lgraph, recon);
+
+% Connections
+lgraph = connectLayers(lgraph,'input','shallow_conv');
+
+lgraph = connectLayers(lgraph,'shallow_relu','rb1_conv1');
+lgraph = connectLayers(lgraph,'rb1_conv2','rb2_conv1');
+lgraph = connectLayers(lgraph,'rb2_conv2','rb3_conv1');
+
+% Feature fusion
+lgraph = connectLayers(lgraph,'shallow_relu','fusion_concat/in1');
+lgraph = connectLayers(lgraph,'rb1_conv2','fusion_concat/in2');
+lgraph = connectLayers(lgraph,'rb2_conv2','fusion_concat/in3');
+lgraph = connectLayers(lgraph,'rb3_conv2','fusion_concat/in4');
+
+% Reconstruction
+lgraph = connectLayers(lgraph,'fusion_relu','recon_conv');
+
+end

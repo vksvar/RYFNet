@@ -1,0 +1,9 @@
+function layers = ryfFusionLayer(numInputs, numFilters)
+
+layers = [
+    depthConcatenationLayer(numInputs,'Name','fusion_concat')
+    convolution2dLayer(1,numFilters,'Padding','same','Name','fusion_conv')
+    reluLayer('Name','fusion_relu')
+];
+
+end

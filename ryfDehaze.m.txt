@@ -1,0 +1,8 @@
+function J = ryfDehaze(net, I)
+% I in [0,1]
+
+R = predict(net, I);  % residual
+J = I + R;
+
+J = max(min(J,1),0);
+end
